@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>404: command not found | Vazgen Vardevanyan</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1015" />
+    <script>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {
+        /* storage blocked: follow the system setting */
+      }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f6f8fa, #0b1015);
+        --win: light-dark(#ffffff, #10161d);
+        --ink: light-dark(#1f2328, #e6edf3);
+        --mut: light-dark(#59636e, #8593a0);
+        --line: light-dark(#d5dce3, #24303c);
+        --vio: light-dark(#7a3fd0, #c4a7ff);
+        --mint: light-dark(#0f7a5c, #7ee2b8);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.7 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          monospace;
+        padding: 16px;
+      }
+      main {
+        width: min(560px, 100%);
+        background: var(--win);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px 24px;
+      }
+      h1 {
+        font: inherit;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .p {
+        color: var(--vio);
+      }
+      .m {
+        color: var(--mut);
+      }
+      a {
+        color: var(--mint);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1><span class="p">❯</span> cd this-page</h1>
+      <p class="m">cd: no such file or directory: this-page</p>
+      <p class="m">The agent looked everywhere. Even in node_modules.</p>
+      <p><span class="p">❯</span> <a href="/">cd ~</a></p>
+    </main>
+  </body>
+</html>

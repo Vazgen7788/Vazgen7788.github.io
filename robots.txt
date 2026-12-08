@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vazgen7788.github.io/sitemap.xml
+
+# Plain-text summary for AI assistants: https://vazgen7788.github.io/llms.txt

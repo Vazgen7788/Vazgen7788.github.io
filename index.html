@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vazgen Vardevanyan: TypeScript &amp; AI Engineer (Claude Code, MCP)</title>
+    <meta
+      name="claude:search"
+      content="Personal website of a TypeScript and AI engineer, shaped like an AI agent's terminal. Visitors type or click commands, answers stream in with tool-call lines, and hidden easter eggs reward curiosity. A readable version with skills, stack and contact sits below the terminal."
+    />
+    <meta
+      name="description"
+      content="TypeScript & AI engineer with 11 years building for the web. I build AI agents and MCP servers for production, and Claude Code setups for teams."
+    />
+    <link rel="canonical" href="https://vazgen7788.github.io/" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Vazgen Vardevanyan, TypeScript & AI Engineer" />
+    <meta
+      property="og:description"
+      content="Engineering strategy first. AI agents for the execution. I build agents, MCP servers and Claude Code setups for teams."
+    />
+    <meta property="og:url" content="https://vazgen7788.github.io/" />
+    <meta property="og:image" content="https://vazgen7788.github.io/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Terminal window: vazgen. Vazgen Vardevanyan, TypeScript & AI Engineer. Engineering strategy first. AI agents for the execution."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1015" />
+    <script>
+      // Apply a saved light/dark choice before CSS loads, so there's no flash of the other theme.
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {
+        /* storage blocked: follow the system setting */
+      }
+    </script>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ProfilePage",
+            "@id": "https://vazgen7788.github.io/#profile",
+            "url": "https://vazgen7788.github.io/",
+            "name": "Vazgen Vardevanyan: TypeScript & AI Engineer (Claude Code, MCP)",
+            "dateModified": "2026-12-08",
+            "isPartOf": { "@id": "https://vazgen7788.github.io/#website" },
+            "mainEntity": { "@id": "https://vazgen7788.github.io/#person" }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://vazgen7788.github.io/#website",
+            "url": "https://vazgen7788.github.io/",
+            "name": "Vazgen Vardevanyan",
+            "inLanguage": "en"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://vazgen7788.github.io/#person",
+            "name": "Vazgen Vardevanyan",
+            "alternateName": "Vazgen7788",
+            "jobTitle": "TypeScript & AI Engineer",
+            "description": "TypeScript & AI engineer with 11 years building for the web. I build AI agents and MCP servers for production, and Claude Code setups for teams.",
+            "url": "https://vazgen7788.github.io/",
+            "image": "https://vazgen7788.github.io/og.png",
+            "email": "mailto:vazgen.vardevanyan@gmail.com",
+            "knowsAbout": [
+              "TypeScript",
+              "JavaScript",
+              "Node.js",
+              "AI agents",
+              "AI agent development",
+              "Claude API",
+              "Claude Agent SDK",
+              "Claude Code",
+              "Model Context Protocol",
+              "MCP server development",
+              "Prompt engineering",
+              "Context engineering",
+              "LLM application development",
+              "AI system design",
+              "Multi-agent orchestration",
+              "LLM evaluation",
+              "Production AI reliability"
+            ],
+            "sameAs": ["https://github.com/Vazgen7788", "https://t.me/vazgen_vardevanyan"]
+          }
+        ]
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <section class="hero" aria-label="Interactive terminal">
+      <div class="win">
+        <div class="bar">
+          <i></i><i></i><i></i><span class="t">vazgen@agent: ~</span
+          ><button id="th" type="button" aria-label="Switch theme"></button
+          ><button id="pk" type="button" aria-label="Open command palette">⌘K</button>
+        </div>
+        <div id="out" role="log" aria-label="Terminal output"></div>
+        <div class="dog" id="dog" aria-hidden="true">
+          <span></span>
+        </div>
+        <form class="in" id="f">
+          <span class="p" aria-hidden="true">❯</span
+          ><input
+            id="cmd"
+            type="text"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
+            placeholder="type help, or try something sneaky…"
+            aria-label="Terminal command"
+          />
+          <button class="sr" type="submit" tabindex="-1">Run command</button>
+        </form>
+      </div>
+      <div class="chips" id="chips"></div>
+      <a class="scroll" href="#read">↓ prefer reading? scroll down</a>
+    </section>
+
+    <main class="read" id="read">
+      <div class="w">
+        <h1>Vazgen Vardevanyan: TypeScript &amp; AI Engineer</h1>
+        <p class="tag">Engineering strategy first. AI agents for the execution.</p>
+        <p class="lead">
+          11 years building for the web. Now I build AI agents, tools and MCP servers that survive
+          production, plus Claude Code setups that make teams faster.
+        </p>
+
+        <h2 id="whoami">Who I am <code>/whoami</code></h2>
+        <pre id="whoami-code"><!-- gen:whoami --><span class="k">const</span> vazgen = {
+  role: <span class="q">&quot;TypeScript &amp; AI engineer&quot;</span>,
+  experience: <span class="q">&quot;11 years building for the web&quot;</span>,
+  currentFocus: <span class="q">&quot;agent architecture, evals and Claude Code setups for teams&quot;</span>,
+  askMeAbout: <span class="q">[&quot;Claude Code&quot;, &quot;MCP servers&quot;, &quot;agentic systems&quot;, &quot;TypeScript&quot;, &quot;JavaScript&quot;, &quot;context engineering&quot;, &quot;subagents &amp; hooks&quot;, &quot;evals&quot;]</span>,
+};<!-- /gen:whoami --></pre>
+
+        <h2 id="stack">Tech stack <code>/stack</code></h2>
+        <dl class="stk" id="stack-dl">
+          <!-- gen:stack -->
+          <dt>core</dt>
+          <dd>TypeScript · JavaScript · Node.js</dd>
+          <dt>agents</dt>
+          <dd>Claude API · Claude Agent SDK · Claude Code</dd>
+          <dt>context</dt>
+          <dd>MCP · RAG · prompt caching</dd>
+          <!-- /gen:stack -->
+        </dl>
+
+        <h2 id="skills">AI engineering skills <code>/skills</code></h2>
+        <dl class="stk" id="skills-dl">
+          <!-- gen:skills -->
+          <dt>design</dt>
+          <dd>AI system design · multi-agent orchestration · agent architecture</dd>
+          <dt>build</dt>
+          <dd>agent development · Claude API integration · Claude Code configuration</dd>
+          <dt>tools</dt>
+          <dd>MCP server development · tool design · structured output</dd>
+          <dt>prompts</dt>
+          <dd>context engineering · prompt engineering · model selection</dd>
+          <dt>prod</dt>
+          <dd>evals &amp; debugging · production reliability · AI app security</dd>
+          <!-- /gen:skills -->
+        </dl>
+
+        <h2 id="ai-toolkit">How I build with AI <code>/ai-toolkit</code></h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Agents &amp; orchestration</h3>
+            <p>An orchestrator splits the work, and each subagent runs in its own clean context.</p>
+          </div>
+          <div class="card">
+            <h3>Tools &amp; MCP</h3>
+            <p>
+              Few tools with sharp descriptions, and errors that tell the model what to try next.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Claude Code</h3>
+            <p>A team-maintained CLAUDE.md, and hooks that catch what review used to.</p>
+          </div>
+          <div class="card">
+            <h3>Prompts &amp; output</h3>
+            <p>
+              Criteria instead of adjectives, schemas instead of hope, and retries that include the
+              validation error.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Context &amp; reliability</h3>
+            <p>
+              Cache the stable prefix, use the smallest model that passes the evals, and hand off to
+              a human with a summary.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Ship-ready</h3>
+            <p>Trace every run, keep secrets out of the context, and run evals in CI.</p>
+          </div>
+        </div>
+
+        <h2 id="now">Now <code>/now</code></h2>
+        <p>
+          Turning messy business workflows into AI agents that cut manual work, speed up delivery
+          and pay for themselves.
+        </p>
+
+        <h2 id="contact">Contact <code>/contact</code></h2>
+        <div class="contact">
+          <a href="mailto:vazgen.vardevanyan@gmail.com"
+            >Email<span>vazgen.vardevanyan@gmail.com</span></a
+          >
+          <a class="alt" href="https://t.me/vazgen_vardevanyan"
+            >Telegram<span>@vazgen_vardevanyan</span></a
+          >
+          <a class="alt" href="https://github.com/Vazgen7788">GitHub<span>Vazgen7788</span></a>
+        </div>
+      </div>
+    </main>
+    <footer class="foot">
+      © 2026 Vazgen Vardevanyan. Hand-made in vanilla JS, pair-programmed with a well-behaved agent.
+    </footer>
+
+    <div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div>
+        <input
+          id="pq"
+          type="text"
+          placeholder="Run a command…"
+          aria-label="Search commands"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="pl"
+          aria-autocomplete="list"
+        />
+        <!-- [html-validate-disable-next prefer-native-element -- ARIA combobox pattern: a select element can't filter as you type] -->
+        <ul id="pl" role="listbox" aria-label="Commands"></ul>
+      </div>
+    </div>
+  </body>
+</html>

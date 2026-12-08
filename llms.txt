@@ -1,0 +1,29 @@
+# Vazgen Vardevanyan: TypeScript & AI Engineer (Claude Code, MCP)
+
+> Engineering strategy first. AI agents for the execution. 11 years building for the web. Now I build AI agents, tools and MCP servers that survive production, plus Claude Code setups that make teams faster.
+
+Site: https://vazgen7788.github.io/
+
+## Tech stack
+
+- core: TypeScript · JavaScript · Node.js
+- agents: Claude API · Claude Agent SDK · Claude Code
+- context: MCP · RAG · prompt caching
+
+## AI engineering skills
+
+- design: AI system design · multi-agent orchestration · agent architecture
+- build: agent development · Claude API integration · Claude Code configuration
+- tools: MCP server development · tool design · structured output
+- prompts: context engineering · prompt engineering · model selection
+- prod: evals & debugging · production reliability · AI app security
+
+## Now
+
+Turning messy business workflows into AI agents that cut manual work, speed up delivery and pay for themselves.
+
+## Contact
+
+- [Email](mailto:vazgen.vardevanyan@gmail.com)
+- [Telegram](https://t.me/vazgen_vardevanyan)
+- [GitHub](https://github.com/Vazgen7788)
