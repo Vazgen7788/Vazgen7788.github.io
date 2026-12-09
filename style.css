@@ -3,8 +3,9 @@
    PICTURE: a large live terminal with streamed answers and tool-call lines
    COLOUR/TYPE: light + dark tokens via light-dark() (system default, data-theme forces); mint/violet/sky accents; JetBrains Mono + Inter for the readable part
    LAYOUT: terminal fills the first screen; crawlable readable version below; ⌘K palette
-   MOTION: faint code rain behind the terminal (canvas, app.js), scroll reveal in the readable part.
-   Reduced motion: a still frame and nothing hides. No JS: no rain, nothing hides. */
+   MOTION: faint code rain behind the terminal (canvas, app.js), scroll reveal in the readable part,
+   a short boot log on first visit, and a window that closes, minimizes, maximizes and drags (app.js).
+   Reduced motion: a still frame, no boot, no transitions, nothing hides. No JS: no rain, nothing hides. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f6f8fa, #0b1015);
@@ -94,6 +95,123 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  translate: var(--dx, 0) var(--dy, 0);
+  transform-origin: 50% 100%;
+  view-transition-name: win;
+  animation: winIn 0.35s ease-out;
+  transition:
+    scale 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.28s,
+    visibility 0s;
+}
+@keyframes winIn {
+  from {
+    scale: 0.97;
+    opacity: 0;
+  }
+}
+/* window states, set on .hero by app.js */
+.hero:is(.closed, .min) .win {
+  scale: 0.92;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    scale 0.28s ease-in,
+    opacity 0.28s,
+    visibility 0s 0.28s;
+}
+.hero.min .win {
+  scale: 0.05;
+}
+.hero:is(.closed, .min, .max) :is(.chips, .scroll) {
+  visibility: hidden;
+}
+.hero.max .win {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  translate: none;
+}
+html:has(.hero.max) {
+  overflow: hidden;
+}
+#desk {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  animation: deskIn 0.3s ease-out;
+}
+#desk[hidden] {
+  display: none;
+}
+@keyframes deskIn {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+#desk .ico {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-top-width: 9px;
+  border-top-color: var(--bar);
+  border-radius: 10px;
+  background: var(--win);
+  box-shadow: 0 10px 30px var(--shadow);
+  color: var(--mint);
+  font-weight: 700;
+  transition: translate 0.2s;
+}
+#desk:hover .ico {
+  translate: 0 -3px;
+}
+#desk small {
+  color: var(--mut);
+  font-size: 11px;
+}
+#desk:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+#desk[data-mode='min'] {
+  flex-direction: row;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  background: var(--bar);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px var(--shadow);
+}
+#desk[data-mode='min'] .ico {
+  width: 34px;
+  height: 26px;
+  border-top-width: 5px;
+  border-radius: 6px;
+  font-size: 10px;
+  box-shadow: none;
+}
+#desk[data-mode='min'] small {
+  display: none;
 }
 .bar {
   display: flex;
@@ -102,20 +220,44 @@ body {
   padding: 10px 14px;
   background: var(--bar);
   border-bottom: 1px solid var(--line);
+  cursor: grab;
 }
-.bar i {
+.win.drag .bar {
+  cursor: grabbing;
+}
+.bar .dot {
+  display: grid;
+  place-items: center;
   width: 12px;
   height: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-}
-.bar i:nth-child(1) {
   background: #ff5f57;
+  cursor: pointer;
 }
-.bar i:nth-child(2) {
+.bar .dot[data-a='min'] {
   background: #febc2e;
 }
-.bar i:nth-child(3) {
+.bar .dot[data-a='max'] {
   background: #28c840;
+}
+.bar .dot::before {
+  content: '';
+  color: rgb(0 0 0 / 0.6);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.bar:is(:hover, :focus-within) .dot[data-a='close']::before {
+  content: '×';
+}
+.bar:is(:hover, :focus-within) .dot[data-a='min']::before {
+  content: '−';
+}
+.bar:is(:hover, :focus-within) .dot[data-a='max']::before {
+  content: '+';
 }
 .bar .t {
   flex: 1;
@@ -615,6 +757,13 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .win,
+  .hero .win,
+  #desk,
+  #desk .ico {
+    animation: none;
+    transition: none;
   }
   .card:hover,
   .contact a.alt:hover {

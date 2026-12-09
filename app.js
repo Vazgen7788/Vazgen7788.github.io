@@ -612,6 +612,7 @@
         await wait(250);
         await stream(EGG[k]);
         line('&nbsp;');
+        if (k === 'exit') setTimeout(closeWin, 700);
         return;
       }
       if (!own(C, k)) {
@@ -648,7 +649,33 @@
       }
     }
   }
-  (async () => {
+  /* ---- intro: a short boot log (first visit per tab, and after closing the window), then the banner ---- */
+  const BOOT = [
+    '<span class="m">vazgen-os 11.0 · tty1</span>',
+    '<span class="p">[ ok ]</span> mounting /home/vazgen',
+    '<span class="p">[ ok ]</span> loading typescript runtime',
+    '<span class="p">[ ok ]</span> starting mcp servers <span class="m">··· 3 online</span>',
+    '<span class="p">[ ok ]</span> spawning subagents <span class="m">··· ready</span>',
+    '<span class="p">[ ok ]</span> hooks armed: format, lint',
+  ];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function intro(boot) {
+    if (boot && !reduce) {
+      busy = true;
+      let cut = false;
+      const stop = () => (cut = true);
+      const EVS = ['keydown', 'pointerdown', 'wheel'];
+      for (const t of EVS) addEventListener(t, stop, { passive: true });
+      for (const h of BOOT) {
+        if (cut) break;
+        line(h);
+        await sleep(80);
+      }
+      if (!cut) await sleep(300);
+      for (const t of EVS) removeEventListener(t, stop);
+      out.innerHTML = '';
+      busy = false;
+    }
     line('<div class="big">vazgen.</div>');
     line('<span class="m">Engineering strategy first. AI agents for the execution.</span>');
     line('&nbsp;');
@@ -657,7 +684,15 @@
     line(
       `<span class="m">Type <span class="p">help</span>, click a command below, or press <kbd>${KEY}</kbd>. Psst: hidden commands exist.</span>`,
     );
-  })();
+  }
+  let booted = false;
+  try {
+    booted = sessionStorage.getItem('booted') === '1';
+    sessionStorage.setItem('booted', '1');
+  } catch {
+    /* storage blocked: boot every time */
+  }
+  intro(!booted);
 
   /* ---- input: history + tab completion ---- */
   const all = [
@@ -798,6 +833,111 @@
   });
   pal.addEventListener('click', (e) => {
     if (e.target === pal) closePal();
+  });
+
+  /* ---- window: the dots work (close, minimize, maximize), double-click the bar to maximize, drag it around ---- */
+  const win = document.querySelector('.win'),
+    hero = win.parentElement,
+    bar = win.querySelector('.bar'),
+    desk = $('desk');
+  const state = (s) => {
+    hero.classList.remove('closed', 'min', 'max');
+    if (s) hero.classList.add(s);
+  };
+  const is = (s) => hero.classList.contains(s);
+  const hide = (s) => {
+    // the icon appears where the window was: its centre when closed, its bottom edge (where it shrinks to) when minimized
+    desk.style.left = win.offsetLeft + win.offsetWidth / 2 + dx + 'px';
+    desk.style.top =
+      win.offsetTop + (s === 'min' ? win.offsetHeight : win.offsetHeight / 2) + dy + 'px';
+    state(s);
+    desk.dataset.mode = s;
+    desk.hidden = false;
+    desk.focus({ preventScroll: true });
+  };
+  const closeWin = () => {
+    if (is('closed')) return;
+    skip = true;
+    queue.length = 0;
+    hide('closed');
+    track('window', { action: 'close' });
+  };
+  const minWin = () => {
+    hide('min');
+    track('window', { action: 'minimize' });
+  };
+  const maxWin = () => {
+    const on = !is('max');
+    const flip = () => state(on ? 'max' : null);
+    if (document.startViewTransition && !reduce) document.startViewTransition(flip);
+    else flip();
+    track('window', { action: on ? 'maximize' : 'restore' });
+  };
+  const ACT = { close: closeWin, min: minWin, max: maxWin };
+  bar.addEventListener('click', (e) => {
+    const d = e.target.closest('.dot');
+    if (d) ACT[d.dataset.a]();
+  });
+  bar.addEventListener('dblclick', (e) => {
+    if (!e.target.closest('button')) maxWin();
+  });
+  desk.addEventListener('click', async () => {
+    const fresh = is('closed');
+    desk.hidden = true;
+    state(null);
+    cmd.focus({ preventScroll: true });
+    track('window', { action: fresh ? 'reopen' : 'restore' });
+    if (!fresh) return;
+    while (busy) await sleep(50);
+    out.innerHTML = '';
+    stick = true;
+    intro(true);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented && is('max')) maxWin();
+  });
+  let dx = 0,
+    dy = 0,
+    dragged = false;
+  const clamp = () => {
+    const b = win.getBoundingClientRect(),
+      h = hero.getBoundingClientRect();
+    const left = b.left - dx,
+      top = b.top - dy;
+    dx = Math.min(Math.max(dx, h.left - left - b.width + 160), h.right - left - 160);
+    dy = Math.min(Math.max(dy, h.top - top), h.bottom - top - 44);
+    win.style.setProperty('--dx', dx + 'px');
+    win.style.setProperty('--dy', dy + 'px');
+  };
+  const canDrag = matchMedia('(pointer: fine) and (min-width: 601px)');
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('button') || is('max') || !canDrag.matches) return;
+    e.preventDefault();
+    const sx = e.clientX - dx,
+      sy = e.clientY - dy;
+    bar.setPointerCapture(e.pointerId);
+    win.classList.add('drag');
+    const move = (ev) => {
+      dx = ev.clientX - sx;
+      dy = ev.clientY - sy;
+      clamp();
+    };
+    const up = () => {
+      bar.removeEventListener('pointermove', move);
+      bar.removeEventListener('pointerup', up);
+      bar.removeEventListener('pointercancel', up);
+      win.classList.remove('drag');
+      if (!dragged && (dx || dy)) {
+        dragged = true;
+        track('window', { action: 'drag' });
+      }
+    };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+    bar.addEventListener('pointercancel', up);
+  });
+  addEventListener('resize', () => {
+    if (dx || dy) clamp();
   });
 
   /* ---- analytics: contact clicks (terminal + reading view) and first view of the reading section ---- */
