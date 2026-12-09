@@ -46,6 +46,138 @@
   $('th').addEventListener('click', () => setTheme(shown() === 'dark' ? 'light' : 'dark'));
   paintTheme();
 
+  /* ---- background: faint code rain behind the terminal ----
+     Pauses when the tab is hidden or the hero is off screen; one still frame with reduced motion. */
+  {
+    const cv = $('bg'),
+      ctx = cv.getContext('2d'),
+      hero = cv.parentElement;
+    const COL = 20,
+      LH = 18,
+      FONT = "13px 'JetBrains Mono', monospace";
+    const POOL = '{}[]()<>;:./*+-=01=>tsmcpagentclaude';
+    const pick = () => POOL[Math.floor(Math.random() * POOL.length)];
+    let w = 0,
+      h = 0,
+      cols = [],
+      rgb = [],
+      head = 0.3,
+      onScreen = true,
+      raf = 0,
+      last = 0;
+    // custom properties hold light-dark(), so let the browser resolve each colour to rgb()
+    const recolor = () => {
+      rgb = ['--mint', '--sky', '--vio'].map((v) => {
+        cv.style.color = `var(${v})`;
+        return getComputedStyle(cv)
+          .color.match(/[\d.]+/g)
+          .slice(0, 3)
+          .join(',');
+      });
+      head = shown() === 'dark' ? 0.3 : 0.22;
+      if (!raf) draw();
+    };
+    // one column: a trail of characters whose head sits at y, falling at v px per frame
+    const reset = (c, anywhere) => {
+      c.len = 10 + Math.floor(Math.random() * 9);
+      c.v = 0.4 + Math.random() * 0.7;
+      c.y = anywhere ? Math.random() * (h + c.len * LH) : -Math.random() * h * 0.8;
+      c.on = Math.random() < 0.55;
+      const r = Math.random();
+      c.c = r < 0.125 ? 2 : r < 0.325 ? 1 : 0;
+      c.ch = Array.from({ length: c.len }, pick);
+    };
+    const size = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = hero.clientWidth;
+      h = hero.clientHeight;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Array.from({ length: Math.ceil(w / COL) }, (_, i) => {
+        const c = { x: i * COL + 4 };
+        reset(c, true);
+        return c;
+      });
+      draw();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = FONT;
+      for (const c of cols) {
+        if (!c.on) continue;
+        for (let k = 0; k < c.len; k++) {
+          const y = c.y - k * LH;
+          if (y < -LH || y > h + LH) continue;
+          ctx.fillStyle = `rgba(${rgb[c.c]},${head * (1 - k / c.len)})`;
+          ctx.fillText(c.ch[k], c.x, y);
+        }
+      }
+    };
+    const step = (t) => {
+      raf = requestAnimationFrame(step);
+      if (t - last < 33) return; // about 30 fps is plenty for a slow drift
+      const f = last ? Math.min((t - last) / 16.7, 4) : 2;
+      last = t;
+      for (const c of cols) {
+        c.y += c.v * f;
+        if (c.y - c.len * LH > h) reset(c, false);
+        else if (Math.random() < 0.02) c.ch[Math.floor(Math.random() * c.len)] = pick();
+      }
+      draw();
+    };
+    const run = () => {
+      const go = !reduce && onScreen && !document.hidden && cv.offsetParent !== null;
+      if (go && !raf) {
+        last = 0;
+        raf = requestAnimationFrame(step);
+      }
+      if (!go && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    recolor();
+    size();
+    document.fonts?.ready.then(() => (draw(), run()));
+    let t = 0;
+    addEventListener('resize', () => {
+      clearTimeout(t);
+      t = setTimeout(() => (size(), run()), 150);
+    });
+    new MutationObserver(recolor).observe(root, { attributeFilter: ['data-theme'] });
+    sysDark.addEventListener('change', recolor);
+    document.addEventListener('visibilitychange', run);
+    new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      run();
+    }).observe(hero);
+  }
+
+  /* ---- scroll reveal for the reading section (skipped with reduced motion) ---- */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const items = document.querySelectorAll(
+      '.read h2, .read pre, .read .stk, .read .grid > .card, .read .contact',
+    );
+    document
+      .querySelectorAll('.read .grid > .card')
+      .forEach((c, i) => c.style.setProperty('--i', i));
+    const show = (el) => {
+      el.classList.add('seen');
+      io.unobserve(el);
+    };
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) if (e.isIntersecting) show(e.target);
+        // a fast scroll can jump clean past an element: reveal anything already above the fold
+        for (const el of items) if (el.getBoundingClientRect().top < innerHeight) show(el);
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    items.forEach((el) => io.observe(el));
+    root.classList.add('rv');
+  }
+
   /* ---- a dog patrols the strip above the prompt: walk, sit and look at you, walk back ----
      Sprite and its poses live in style.css (.walk .sit .idle .stand .bark). */
   {
