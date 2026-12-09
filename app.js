@@ -8,6 +8,14 @@
   const own = (o, k) => Object.hasOwn(o, k);
   const EMAIL = 'vazgen.vardevanyan@gmail.com',
     TG = 'vazgen_vardevanyan';
+  /* GA4 events; a no-op when GA is blocked. Never send what visitors type. */
+  const track = (name, params) => {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params);
+    } catch {
+      /* analytics must never break the page */
+    }
+  };
 
   /* ---- theme: system by default, a saved choice wins (applied early by the <head> script) ---- */
   const root = document.documentElement;
@@ -43,7 +51,11 @@
     paintTheme();
   };
   sysDark.addEventListener('change', paintTheme);
-  $('th').addEventListener('click', () => setTheme(shown() === 'dark' ? 'light' : 'dark'));
+  $('th').addEventListener('click', () => {
+    const t = shown() === 'dark' ? 'light' : 'dark';
+    setTheme(t);
+    track('theme_change', { theme: t, source: 'button' });
+  });
   paintTheme();
 
   /* ---- background: faint code rain behind the terminal ----
@@ -237,6 +249,7 @@
         petted = true;
         walk.cancel();
       } else say('❤️');
+      track('dog_pet');
     });
     place();
     if (!reduce) {
@@ -533,7 +546,7 @@
     }
     exec(v, opt);
   }
-  async function exec(v, { record = true } = {}) {
+  async function exec(v, { record = true, source } = {}) {
     busy = true;
     skip = false;
     if (record) {
@@ -546,6 +559,14 @@
       const cat = k.match(/^cat (\S+)$/);
       if (cat && own(FILES, cat[1])) k = FILES[cat[1]];
       line(`<span class="p">❯</span> ${esc(v)}`);
+      if (source) {
+        const name = own(EGG, k)
+          ? 'egg:' + k
+          : own(C, k) || /^theme( |$)/.test(k)
+            ? k.split(' ')[0]
+            : 'unknown';
+        track('command', { command: name, source });
+      }
       if (k === 'clear') {
         out.innerHTML = '';
         stick = true;
@@ -564,6 +585,7 @@
         };
         if (arg === 'light' || arg === 'dark' || arg === 'auto') {
           setTheme(arg);
+          track('theme_change', { theme: arg, source: 'command' });
           await stream([
             ['row', 'theme', arg === 'auto' ? `auto (your system says ${shown()})` : arg, '', 'y'],
             ['br'],
@@ -653,7 +675,7 @@
     e.preventDefault();
     const v = cmd.value;
     cmd.value = '';
-    run(v);
+    run(v, { source: 'typed' });
   });
   cmd.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab') tabList = null;
@@ -692,7 +714,7 @@
     .join('');
   chips.addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (b) run(b.dataset.k);
+    if (b) run(b.dataset.k, { source: 'chip' });
   });
 
   /* ---- command palette ---- */
@@ -721,6 +743,7 @@
   const openPal = () => {
     prevFocus = document.activeElement;
     pal.classList.add('on');
+    track('palette_open');
     pq.value = '';
     sel = 0;
     drawPal();
@@ -733,7 +756,7 @@
   const pick = (k) => {
     closePal(false);
     cmd.focus();
-    run(k);
+    run(k, { source: 'palette' });
   };
   pk.addEventListener('click', openPal);
   addEventListener('keydown', (e) => {
@@ -776,4 +799,27 @@
   pal.addEventListener('click', (e) => {
     if (e.target === pal) closePal();
   });
+
+  /* ---- analytics: contact clicks (terminal + reading view) and first view of the reading section ---- */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href]');
+    if (!a) return;
+    const h = a.getAttribute('href');
+    const method = h.startsWith('mailto:')
+      ? 'email'
+      : h.includes('t.me/')
+        ? 'telegram'
+        : h.includes('github.com/Vazgen7788')
+          ? 'github'
+          : null;
+    if (method)
+      track('contact_click', { method, location: a.closest('#read') ? 'read' : 'terminal' });
+  });
+  const readIO = new IntersectionObserver((es) => {
+    if (es.some((x) => x.isIntersecting)) {
+      track('read_view');
+      readIO.disconnect();
+    }
+  });
+  readIO.observe($('read'));
 }
