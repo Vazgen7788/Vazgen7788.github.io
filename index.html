@@ -32,10 +32,12 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fa" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1015" />
     <script>
-      // Apply a saved light/dark choice before CSS loads, so there's no flash of the other theme.
+      // Apply a saved theme before CSS loads, so there's no flash of the other theme.
       try {
-        const t = localStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        const t = localStorage.getItem('theme'),
+          r = document.documentElement;
+        if (['light', 'dark', 'green', 'amber'].includes(t)) r.dataset.theme = t;
+        if (t === 'green' || t === 'amber') r.dataset.retro = '';
       } catch {
         /* storage blocked: follow the system setting */
       }

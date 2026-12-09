@@ -1,11 +1,13 @@
 /* VOICE: playful, nerdy, confident
    IDEA: the site *is* an agent session; you interview it
    PICTURE: a large live terminal with streamed answers and tool-call lines
-   COLOUR/TYPE: light + dark tokens via light-dark() (system default, data-theme forces); mint/violet/sky accents; JetBrains Mono + Inter for the readable part
+   COLOUR/TYPE: light + dark tokens via light-dark() (system default, data-theme forces); mint/violet/sky accents; JetBrains Mono + Inter for the readable part.
+   Hidden retro themes (theme green | amber): one phosphor hue, scanlines, glow and flicker on the window (data-retro)
    LAYOUT: terminal fills the first screen; crawlable readable version below; ⌘K palette
    MOTION: faint code rain behind the terminal (canvas, app.js), scroll reveal in the readable part,
    a short boot log on first visit, and a window that closes, minimizes, maximizes and drags (app.js).
-   Reduced motion: a still frame, no boot, no transitions, nothing hides. No JS: no rain, nothing hides. */
+   A CRT power-on when switching to a retro theme.
+   Reduced motion: a still frame, no boot, no transitions, no flicker, nothing hides. No JS: no rain, nothing hides. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f6f8fa, #0b1015);
@@ -33,6 +35,55 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+/* retro phosphor themes: one hue in steps of brightness, so highlights still read as different */
+:root[data-theme='green'] {
+  color-scheme: dark;
+  --bg: #010803;
+  --win: #03100a;
+  --bar: #062016;
+  --input: #020c06;
+  --ink: #5cff8f;
+  --soft: #44e47c;
+  --mut: #2aa85c;
+  --mint: #9dffbd;
+  --on-mint: #021a0b;
+  --vio: #c8ffd9;
+  --sky: #3fe882;
+  --yel: #d8ff9e;
+  --line: #10402a;
+  --glow-a: #0a3a1d;
+  --glow-b: #052a14;
+  --shadow: #000a;
+  --chip: #5cff8f0d;
+  --hover: #5cff8f17;
+  --scrim: #010803cc;
+  --phos: #33ff7770;
+  --dog: grayscale(1) sepia(1) saturate(5) hue-rotate(75deg) brightness(0.95);
+}
+:root[data-theme='amber'] {
+  color-scheme: dark;
+  --bg: #0a0500;
+  --win: #120a02;
+  --bar: #21150a;
+  --input: #0d0701;
+  --ink: #ffb53d;
+  --soft: #eda232;
+  --mut: #b07722;
+  --mint: #ffcc70;
+  --on-mint: #241500;
+  --vio: #ffdca0;
+  --sky: #ff9f1a;
+  --yel: #ffe6b0;
+  --line: #432c12;
+  --glow-a: #3a2408;
+  --glow-b: #2a1604;
+  --shadow: #000a;
+  --chip: #ffb53d0d;
+  --hover: #ffb53d17;
+  --scrim: #0a0500cc;
+  --phos: #ffa00070;
+  --dog: grayscale(1) sepia(1) saturate(3) hue-rotate(-12deg) brightness(1.05);
 }
 * {
   box-sizing: border-box;
@@ -95,6 +146,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  position: relative;
   translate: var(--dx, 0) var(--dy, 0);
   transform-origin: 50% 100%;
   view-transition-name: win;
@@ -754,7 +806,80 @@ kbd {
   translate: 0 -3px;
   transition-delay: 0s;
 }
+/* ---- retro screen (data-retro): scanlines, glass vignette, glow, flicker, power-on ---- */
+:root[data-retro] .win {
+  box-shadow:
+    0 30px 80px var(--shadow),
+    0 0 40px -10px var(--phos),
+    inset 0 0 90px #000c;
+}
+:root[data-retro] .win::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, #0008 100%),
+    repeating-linear-gradient(#0000 0 1px, #0006 1px 3px);
+  animation: flick 6s steps(1) infinite;
+}
+@keyframes flick {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.86;
+  }
+  32% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.92;
+  }
+  65.5% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.88;
+  }
+  88.6% {
+    opacity: 1;
+  }
+}
+:root[data-retro] :is(#out, #f, .bar) {
+  text-shadow: 0 0 6px var(--phos);
+}
+:root[data-retro] .dog > span {
+  filter: var(--dog);
+}
+.win.crt-on {
+  animation: crtOn 0.5s ease-out;
+}
+@keyframes crtOn {
+  0% {
+    transform: scale(0.3, 0.004);
+    filter: brightness(4);
+  }
+  35% {
+    transform: scale(1, 0.004);
+    filter: brightness(3);
+  }
+  70% {
+    transform: scale(1, 1);
+    filter: brightness(1.6);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  :root[data-retro] .win::after {
+    animation: none;
+  }
   html {
     scroll-behavior: auto;
   }

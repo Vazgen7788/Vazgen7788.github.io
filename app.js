@@ -20,7 +20,9 @@
   /* ---- theme: system by default, a saved choice wins (applied early by the <head> script) ---- */
   const root = document.documentElement;
   const sysDark = matchMedia('(prefers-color-scheme: dark)');
-  const BAR = { light: '#f6f8fa', dark: '#0b1015' };
+  const BAR = { light: '#f6f8fa', dark: '#0b1015', green: '#010803', amber: '#0a0500' };
+  // retro phosphor themes: always dark underneath, plus scanlines and glow (data-retro)
+  const RETRO = ['green', 'amber'];
   const ICON = {
     light:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -28,9 +30,10 @@
   };
   const saved = () => root.dataset.theme || null;
   const shown = () => saved() || (sysDark.matches ? 'dark' : 'light');
+  const base = () => (RETRO.includes(shown()) ? 'dark' : shown());
   const paintTheme = () => {
     const t = shown(),
-      next = t === 'dark' ? 'light' : 'dark',
+      next = base() === 'dark' ? 'light' : 'dark',
       th = $('th');
     th.innerHTML = ICON[next];
     th.setAttribute('aria-label', `Switch to ${next} theme`);
@@ -46,13 +49,24 @@
     } catch {
       /* storage blocked: the choice lasts for this visit only */
     }
+    const was = root.dataset.theme;
     if (t === 'auto') delete root.dataset.theme;
     else root.dataset.theme = t;
+    if (RETRO.includes(t)) root.dataset.retro = '';
+    else delete root.dataset.retro;
     paintTheme();
+    // switching into a retro theme warms the tube up: a short CRT power-on
+    const w = document.querySelector('.win');
+    if (RETRO.includes(t) && !reduce && w && root.dataset.theme !== was) {
+      w.classList.remove('crt-on');
+      void w.offsetWidth;
+      w.classList.add('crt-on');
+      w.addEventListener('animationend', () => w.classList.remove('crt-on'), { once: true });
+    }
   };
   sysDark.addEventListener('change', paintTheme);
   $('th').addEventListener('click', () => {
-    const t = shown() === 'dark' ? 'light' : 'dark';
+    const t = base() === 'dark' ? 'light' : 'dark';
     setTheme(t);
     track('theme_change', { theme: t, source: 'button' });
   });
@@ -86,7 +100,7 @@
           .slice(0, 3)
           .join(',');
       });
-      head = shown() === 'dark' ? 0.3 : 0.22;
+      head = RETRO.includes(shown()) ? 0.26 : base() === 'dark' ? 0.3 : 0.22;
       if (!raf) draw();
     };
     // one column: a trail of characters whose head sits at y, falling at v px per frame
@@ -391,7 +405,7 @@
         ['m', 'replies faster than your CI.'],
       ],
     },
-    theme: { d: 'light, dark or auto' },
+    theme: { d: 'light, dark, auto, green or amber' },
     read: { d: 'scroll to the readable version' },
     help: { d: 'list commands' },
     clear: { d: 'clear the screen' },
@@ -582,8 +596,10 @@
         const QUIP = {
           light: 'Lights on. For people who code outdoors.',
           dark: 'Back to the dark side. Your eyes say thanks.',
+          green: "Phosphor on. It's 1983 and the build is green.",
+          amber: 'Amber terminal. Warm glow, cold coffee.',
         };
-        if (arg === 'light' || arg === 'dark' || arg === 'auto') {
+        if (own(QUIP, arg) || arg === 'auto') {
           setTheme(arg);
           track('theme_change', { theme: arg, source: 'command' });
           await stream([
@@ -602,7 +618,7 @@
               'y',
             ],
             ['br'],
-            ['m', 'usage: theme light | dark | auto'],
+            ['m', 'usage: theme light | dark | auto | green | amber'],
           ]);
         }
         line('&nbsp;');
@@ -702,6 +718,8 @@
     'theme light',
     'theme dark',
     'theme auto',
+    'theme green',
+    'theme amber',
     ...Object.keys(FILES).map((f) => 'cat ' + f),
   ];
   let tabList = null,
@@ -744,7 +762,7 @@
 
   /* ---- chips ---- */
   const chips = $('chips');
-  chips.innerHTML = ['about', 'whoami', 'stack', 'skills', 'ai-toolkit', 'now', 'contact']
+  chips.innerHTML = ['about', 'whoami', 'stack', 'skills', 'ai-toolkit', 'now', 'contact', 'help']
     .map((k) => `<button type="button" data-k="${k}">/${k}</button>`)
     .join('');
   chips.addEventListener('click', (e) => {
@@ -868,7 +886,10 @@
   };
   const maxWin = () => {
     const on = !is('max');
-    const flip = () => state(on ? 'max' : null);
+    const flip = () => {
+      state(on ? 'max' : null);
+      if (!on && (dx || dy)) clamp(); // the viewport may have changed while maximized
+    };
     if (document.startViewTransition && !reduce) document.startViewTransition(flip);
     else flip();
     track('window', { action: on ? 'maximize' : 'restore' });
@@ -899,13 +920,14 @@
   let dx = 0,
     dy = 0,
     dragged = false;
+  // layout boxes (offset*) ignore translate and scale, so this is right even while the window is
+  // minimized, closed or animating; maximized it's fixed to the viewport, so wait until it's restored
   const clamp = () => {
-    const b = win.getBoundingClientRect(),
-      h = hero.getBoundingClientRect();
-    const left = b.left - dx,
-      top = b.top - dy;
-    dx = Math.min(Math.max(dx, h.left - left - b.width + 160), h.right - left - 160);
-    dy = Math.min(Math.max(dy, h.top - top), h.bottom - top - 44);
+    if (is('max')) return;
+    const left = win.offsetLeft,
+      top = win.offsetTop;
+    dx = Math.min(Math.max(dx, 160 - left - win.offsetWidth), hero.clientWidth - left - 160);
+    dy = Math.min(Math.max(dy, -top), hero.clientHeight - top - 44);
     win.style.setProperty('--dx', dx + 'px');
     win.style.setProperty('--dy', dy + 'px');
   };
